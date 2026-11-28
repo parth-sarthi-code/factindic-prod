@@ -76,3 +76,43 @@ MeitY सचिव एस. कृष्णन ने लॉन्च को भ�
 2. The cleaner foodgrain summary is grammatically sound and numerically consistent with the facts it includes, but omits the entire Kharif advance-estimate section and its caveat.
 3. Across these examples, the stronger outputs show that the generation stage can produce readable Hindi. Coverage planning and preservation of later source sections remain areas to inspect.
 4. Scores are passage-to-summary consistency assessments. They do not independently establish whether the original news claims are true.
+
+---
+
+## 3. घरेलू निर्माण एवं बुनियादी ढाँचा उपकरण योजना — ₹11,000 करोड़
+
+### Original clipping
+
+The Union Cabinet has approved an ₹11,000 crore scheme to strengthen domestic manufacturing of construction and infrastructure equipment, including tunnel-boring machines, hydraulic excavators and ship-to-shore cranes. The programme will operate for eight years, beginning in 2026–27, with an initial two-year period for companies to establish manufacturing facilities.
+
+Eligible equipment manufacturers and component producers will receive sales-linked incentives ranging from 8% to 13% over five years. The scheme also provides up to ₹375 crore in viability-gap funding for setting up a dedicated testing facility.
+
+The initiative comes amid concerns about India's dependence on imported specialised machinery, particularly after China introduced export restrictions on tunnel-boring machines effective November 18, 2026. Such equipment is important for major infrastructure projects, including the Mumbai–Ahmedabad high-speed rail corridor.
+
+India's construction equipment industry was valued at approximately ₹97,500 crore in 2024–25. The government expects the market to grow to around ₹2.28 trillion by 2029–30. However, eligibility for the scheme's benefits will depend on detailed guidelines and the approval process.
+
+### FactIndic summary — selected version
+
+The Union Cabinet approved an ₹11,000 crore scheme to boost domestic manufacturing of construction and infrastructure equipment—tunnel-boring machines, hydraulic excavators, and ship-to-shore cranes—operating for eight years starting 2026–27, with an initial two-year window for firms to set up factories. Eligible equipment manufacturers and component producers will receive sales-linked incentives ranging from 8% to 13% over five years. The scheme also provides up to ₹375 crore in viability-gap funding for setting up a dedicated testing facility. The initiative comes amid concerns about India's dependence on imported specialised machinery, particularly after China introduced export restrictions on tunnel-boring machines effective November 18, 2026. Such equipment is important for major infrastructure projects, including the Mumbai–Ahmedabad high-speed rail corridor.
+
+### Evaluation
+
+- **Fact accuracy:** 10/10
+- **Fact preservation:** 8.5/10
+- **Language / coherence:** Good
+
+**Preserved:** ₹11,000 crore scheme; domestic manufacturing objective; all three equipment examples; eight-year duration from 2026–27; initial two-year factory setup period; eligible manufacturers and component producers; 8–13% sales-linked incentives over five years; up to ₹375 crore viability-gap funding for a dedicated testing facility; import-dependence context; China's tunnel-boring-machine export restrictions and effective date (18 November 2026); relevance to the Mumbai–Ahmedabad high-speed rail corridor.
+
+**Omitted:** Construction equipment industry valuation of approximately ₹97,500 crore in 2024–25; projected market size of around ₹2.28 trillion by 2029–30; qualification that scheme eligibility depends on detailed guidelines and the approval process.
+
+**Note:** The ₹375 crore testing-facility support is explicitly present and must be counted as preserved. The summary is coherent and retains most of the clipping's policy design and context, while omitting the market-size figures and eligibility caveat.
+
+---
+
+## Updated overall observations
+
+1. The Chariot-1 summary is coherent and retains several key claims, but compresses a highly technical clipping heavily.
+2. The cleaner foodgrain summary is grammatically sound and numerically consistent with the facts it includes, but omits the entire Kharif advance-estimate section and its caveat.
+3. The construction-equipment scheme summary preserves the core scheme design, incentive structure, testing-facility support and geopolitical/infrastructure context. Its main omissions are market-size figures and the eligibility qualification.
+4. Across these examples, the stronger outputs show that the generation stage can produce readable Hindi and coherent English. Coverage planning and preservation of later source sections remain areas to inspect.
+5. Scores are passage-to-summary consistency assessments. They do not independently establish whether the original news claims are true.
