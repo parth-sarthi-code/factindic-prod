@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FactIndic — Multilingual Factual Summarization Workbench</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 6h16M4 12h10M4 18h7" stroke-linecap="round"/>
+        <circle cx="17.5" cy="15.5" r="3.5"/>
+        <path d="M20.2 18.2 22 20" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>FactIndic</h1>
+        <span class="version-tag">v4 A–H Pipeline</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="status-cluster" id="healthCluster" title="Backend & GPU runtime state">
+        <span class="status-dot" id="healthDot" aria-hidden="true"></span>
+        <span id="healthText" class="mono">Checking runtime...</span>
+      </div>
+      <button type="button" class="btn btn-ghost" id="unloadBtn" title="Unload LFM3 and NLI weights from VRAM">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Release VRAM</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Source Passage & Pipeline Configuration -->
+    <section class="pane pane-input" aria-label="Source input and summarization controls">
+      <div class="pane-header">
+        <h2>Source Document</h2>
+        <div class="sample-bar" id="sampleBar" aria-label="Load multilingual preset samples">
+          <span class="sample-label">Samples:</span>
+          <!-- Populated cleanly from /api/examples -->
+        </div>
+      </div>
+
+      <form id="summarizeForm" class="input-form">
+        <div class="textarea-wrap">
+          <label for="sourceText" class="sr-only">Immutable source text</label>
+          <textarea
+            id="sourceText"
+            name="source_text"
+            spellcheck="false"
+            placeholder="Paste a Hindi, English, Devanagari Hinglish, or Roman Hinglish passage here (Ctrl+Enter to summarize)..."
+            required
+          ></textarea>
+          <div class="editor-meta">
+            <span id="charWordCount" class="mono">0 chars · 0 words</span>
+            <span id="docIdMeta" class="mono"></span>
+          </div>
+        </div>
+
+        <fieldset class="controls-grid">
+          <legend class="sr-only">Pipeline configuration</legend>
+
+          <label class="field">
+            <span>Extractor Mode</span>
+            <select id="modeSelect" name="mode">
+              <option value="transformer_arch" selected>Transformer Arch (LFM3 + NLI)</option>
+              <option value="deterministic">Deterministic (Offline / 0 VRAM)</option>
+              <option value="lfm3_p1">LFM3-1.7B P1 (Prompted)</option>
+              <option value="lfm3_comprehensive">LFM3-1.7B 256K Comprehensive</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Input Language</span>
+            <select id="inputLangSelect" name="input_language">
+              <option value="auto" selected>Auto-detect (Stage A)</option>
+              <option value="hi">Hindi (Devanagari)</option>
+              <option value="en">English (Latin)</option>
+              <option value="hi_en_deva">Devanagari Hinglish</option>
+              <option value="hi_en_roman">Roman Hinglish</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Output Language</span>
+            <select id="outputLangSelect" name="output_language">
+              <option value="same" selected>Preserve Source Script</option>
+              <option value="hi">Hindi (Devanagari)</option>
+              <option value="en">English (Latin)</option>
+              <option value="hi_en_deva">Devanagari Hinglish</option>
+              <option value="hi_en_roman">Roman Hinglish</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Summary Length</span>
+            <select id="lengthSelect" name="summary_length">
+              <option value="short">Short (~55 words)</option>
+              <option value="concise" selected>Concise (~90 words)</option>
+              <option value="detailed">Detailed (~150 words)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Fact Budget</span>
+            <input id="factBudgetInput" name="fact_budget" type="number" min="1" max="10" value="4" />
+          </label>
+
+          <label class="field">
+            <span>Max Revisions</span>
+            <input id="maxRevInput" name="max_revisions" type="number" min="0" max="4" value="2" />
+          </label>
+        </fieldset>
+
+        <div class="toggle-row">
+          <label class="check-item">
+            <input type="checkbox" id="useNliCheck" name="use_nli" checked />
+            <span>NLI Verification</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="useLlmSumCheck" name="use_llm_summary" checked />
+            <span>Grounded LFM3 Synthesis</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="saveArtifactsCheck" name="save_artifacts" />
+            <span>Save Artifacts</span>
+          </label>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" id="runBtn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round"/>
+            </svg>
+            <span id="runBtnLabel">Generate &amp; Verify Summary</span>
+          </button>
+          <button type="button" id="clearBtn" class="btn btn-ghost">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Column: Grounded Summary, Claims, Source Facts, Evidence & Coverage -->
+    <section class="pane pane-output" aria-label="Verification and coverage inspector">
+      <div id="errorBanner" class="error-banner" role="alert" hidden>
+        <strong id="errorTitle">Pipeline Error</strong>
+        <p id="errorMessage"></p>
+      </div>
+
+      <!-- Initial Empty / Onboarding State -->
+      <div id="emptyState" class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/>
+        </svg>
+        <h2>Ready to inspect grounded summarization</h2>
+        <p>
+          Select one of the four language/script samples above or paste your own passage on the left.
+          Every generated sentence is audited against extracted <code>SourceFactV2</code> propositions and exact immutable character spans.
+        </p>
+        <div class="empty-hint mono">
+          Offline CPU/instant verification: switch Extractor Mode to <strong>Deterministic</strong>.
+        </div>
+      </div>
+
+      <!-- Loading Skeleton State -->
+      <div id="loadingState" class="loading-state" aria-busy="true" hidden>
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+        <div class="skeleton-tabs">
+          <div class="skeleton skeleton-pill"></div>
+          <div class="skeleton skeleton-pill"></div>
+          <div class="skeleton skeleton-pill"></div>
+        </div>
+        <div class="skeleton skeleton-block"></div>
+        <div class="skeleton skeleton-block"></div>
+      </div>
+
+      <!-- Completed Result Workbench -->
+      <div id="resultsContainer" class="results-container" hidden>
+        <article class="summary-panel">
+          <div class="summary-header">
+            <div class="summary-title-row">
+              <h2>Verified Final Summary</h2>
+              <div class="badge-group" id="summaryBadges"></div>
+            </div>
+            <div class="metrics-strip mono" id="summaryMetrics"></div>
+          </div>
+
+          <p id="finalSummaryText" class="summary-prose"></p>
+
+          <details id="draftCompareBox" class="draft-compare" hidden>
+            <summary>Compare Stage E Draft vs. Stage H Revised Summary</summary>
+            <div class="compare-grid">
+              <div>
+                <div class="compare-label">Stage E Draft (<span id="draftGenName" class="mono"></span>)</div>
+                <p id="draftSummaryText" class="compare-text"></p>
+              </div>
+              <div>
+                <div class="compare-label">Stage H Final</div>
+                <p id="revisedCompareText" class="compare-text"></p>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <div class="tabs-bar" role="tablist" aria-label="Inspection views">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-tab="claims">
+            Claims <span class="tab-count mono" id="countClaims">0</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="facts">
+            Source Facts <span class="tab-count mono" id="countFacts">0</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="source">
+            Source Evidence
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="coverage">
+            Coverage &amp; Trace
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="json">
+            JSON / Audit
+          </button>
+        </div>
+
+        <div class="tab-panels">
+          <div id="tab-claims" class="tab-panel active" role="tabpanel"></div>
+          <div id="tab-facts" class="tab-panel" role="tabpanel" hidden></div>
+          <div id="tab-source" class="tab-panel" role="tabpanel" hidden>
+            <div class="source-toolbar">
+              <span class="mono" id="activeSpanLabel">Click any fact or claim link to focus exact source offsets</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="clearHighlightBtn">Show All Spans</button>
+            </div>
+            <div id="sourceHighlightedText" class="source-viewer"></div>
+          </div>
+          <div id="tab-coverage" class="tab-panel" role="tabpanel" hidden></div>
+          <div id="tab-json" class="tab-panel" role="tabpanel" hidden>
+            <div class="source-toolbar">
+              <span class="mono" id="artifactPathText">Artifacts not persisted (enable Save Artifacts to export bundle)</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="copyJsonBtn">Copy JSON</button>
+            </div>
+            <pre id="rawJsonPre" class="json-pre mono"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>

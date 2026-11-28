@@ -1,0 +1,26 @@
+[
+  {
+    "document_id": "prod_example_en",
+    "category": "en",
+    "label": "English (Latin)",
+    "source_text": "The central bank raised its benchmark policy rate by 25 basis points to 5.50% in October 2026. Officials noted that higher borrowing costs could affect home loans and auto loans, though borrower impact depends on individual loan terms and lender adjustment timing."
+  },
+  {
+    "document_id": "prod_example_hi",
+    "category": "hi",
+    "label": "Hindi (Devanagari)",
+    "source_text": "आरबीआई की अक्टूबर 2026 की रिपोर्ट के अनुसार, पहली तिमाही में वास्तविक जीडीपी वृद्धि 7.8 प्रतिशत दर्ज की गई। विनिर्माण और सेवा क्षेत्रों में मजबूत वृद्धि देखी गई, लेकिन कमजोर मानसून तथा ऊर्जा कीमतों में उतार-चढ़ाव भविष्य के लिए जोखिम पैदा कर सकते हैं।"
+  },
+  {
+    "document_id": "prod_example_hi_en_roman",
+    "category": "roman_hinglish",
+    "label": "Roman Hinglish",
+    "source_text": "Ek draft policy report ke mutabik, gig workers aur delivery partners ko health aur insurance benefits dene ka proposal rakha gaya hai, jo saal mein kam se kam 90 din kaam karte hain. Abhi iski eligibility final rules aur registration requirements par depend karegi."
+  },
+  {
+    "document_id": "prod_example_hi_en_deva",
+    "category": "devanagari_hinglish",
+    "label": "Devanagari Hinglish",
+    "source_text": "नए ड्राफ्ट फ्रेमवर्क के अनुसार, डिजिटल प्लेटफॉर्म वर्कर्स को सोशल सिक्योरिटी बेनिफिट्स देने का प्रस्ताव है। हालांकि इसका इम्प्लीमेंटेशन फाइनल रूल्स और रजिस्ट्रेशन शर्तों पर निर्भर करेगा।"
+  }
+]
